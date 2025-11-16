@@ -1,0 +1,94 @@
+esphome:
+  name: "luh-o450s"
+  friendly_name: "Levoit OasisMist 450S Humidifier"
+  platformio_options:
+    board_build.extra_flags:
+      - '-include "src/fix.h"'
+  includes:
+    - fix.h
+
+esp32:
+  board: esp32dev
+  framework:
+    type: esp-idf
+    sdkconfig_options:
+      CONFIG_FREERTOS_UNICORE: y
+
+logger:
+  baud_rate: 115200
+  level: INFO
+
+api:
+  custom_services: true
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+    port: 3232
+
+wifi:
+  networks:
+    - ssid: !secret wifi_ssid
+      password: !secret wifi_pass
+
+  domain: ".lan"
+
+  ap:
+    ssid: !secret ap_ssid
+    password: !secret ap_pass
+
+uart:
+  tx_pin: GPIO17
+  rx_pin: GPIO16
+  baud_rate: 9600
+
+external_components:
+  - source:
+      type: local
+      path: ../src/components/
+    components: ["levoit"]
+
+levoit:
+  id: levoit1
+
+sensor:
+  - platform: template
+    lambda: |-
+      return levoit1->warmLevel;
+    name: "Warm Level"
+  - platform: template
+    lambda: |-
+      return levoit1->mistLevel;
+    name: "Mist Level"
+  - platform: template
+    lambda: |-
+      return levoit1->nightlightR;
+    name: "Nightlight Red"
+  - platform: template
+    lambda: |-
+      return levoit1->nightlightG;
+    name: "Nightlight Green"
+  - platform: template
+    lambda: |-
+      return levoit1->nightlightB;
+    name: "Nightlight Blue"
+
+binary_sensor:
+  - platform: template
+    lambda: |-
+      return levoit1->humidifierOn;
+    name: "Status"
+  - platform: template
+    lambda: |-
+      return levoit1->nightlightOn;
+    name: "Nightlight"
+  - platform: template
+    lambda: |-
+      return levoit1->tankLifted;
+    name: "Tank Lifted"
+  - platform: template
+    lambda: |-
+      return levoit1->noWater;
+    name: "No Water"
