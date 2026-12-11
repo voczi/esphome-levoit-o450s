@@ -1,2 +1,2 @@
-esphome==2025.10.5
+esphome==2026.11.0b1
 esptool==5.1.0
